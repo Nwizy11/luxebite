@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -32,8 +33,19 @@ const userSchema = new mongoose.Schema({
     zipCode: String
   },
   phone: String,
+  
+  // EMAIL VERIFICATION FIELDS
+  isEmailVerified: {
+    type: Boolean,
+    default: false
+  },
+  emailVerificationToken: String,
+  emailVerificationExpire: Date,
+  
+  // PASSWORD RESET FIELDS
   resetPasswordToken: String,
   resetPasswordExpire: Date,
+  
   createdAt: {
     type: Date,
     default: Date.now
@@ -54,5 +66,19 @@ userSchema.methods.matchPassword = async function(enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('User', userSchema);
+// Generate email verification token
+userSchema.methods.generateEmailVerificationToken = function() {
+  const verificationToken = crypto.randomBytes(32).toString('hex');
+  
+  this.emailVerificationToken = crypto
+    .createHash('sha256')
+    .update(verificationToken)
+    .digest('hex');
+  
+  // Token expires in 24 hours
+  this.emailVerificationExpire = Date.now() + 24 * 60 * 60 * 1000;
+  
+  return verificationToken;
+};
 
+module.exports = mongoose.model('User', userSchema);

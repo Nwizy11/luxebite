@@ -1,7 +1,3 @@
-// ============================================
-// ENHANCED seeder.js - Professional Product Data
-// ============================================
-
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
@@ -21,7 +17,8 @@ const users = [
     email: 'admin@luxebite.com',
     password: 'admin123',
     role: 'admin',
-    phone: '+234 800 000 0001'
+    phone: '+234 800 000 0001',
+    isEmailVerified: true // Admin is pre-verified
   },
   {
     name: 'John Doe',
@@ -34,7 +31,8 @@ const users = [
       state: 'Lagos State',
       zipCode: '100001'
     },
-    phone: '+234 801 234 5678'
+    phone: '+234 801 234 5678',
+    isEmailVerified: true // Test user is pre-verified
   }
 ];
 
