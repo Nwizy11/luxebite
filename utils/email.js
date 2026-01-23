@@ -1,4 +1,4 @@
- const nodemailer = require('nodemailer');
+const nodemailer = require('nodemailer');
 
 /**
  * Send email using Nodemailer
@@ -17,13 +17,6 @@ const sendEmail = async (options) => {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
       }
-      // host: process.env.EMAIL_HOST,
-      // port: process.env.EMAIL_PORT,
-      // secure: false, // true for 465, false for other ports
-      // auth: {
-      //   user: process.env.EMAIL_USER,
-      //   pass: process.env.EMAIL_PASS
-      // },
     });
 
     // Email options
@@ -49,8 +42,6 @@ const sendEmail = async (options) => {
   } catch (error) {
     console.error('❌ Email Error:', error.message);
     
-    // Don't throw error - log it but continue
-    // This prevents email failures from breaking the app
     return {
       success: false,
       error: error.message
