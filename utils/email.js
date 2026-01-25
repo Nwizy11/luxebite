@@ -1,53 +1,41 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 /**
- * Send email using Nodemailer
+ * Send email using Resend
  * @param {Object} options - Email options
  * @param {string} options.to - Recipient email
  * @param {string} options.subject - Email subject
  * @param {string} options.html - Email HTML content
- * @param {string} options.text - Email plain text content (optional)
  */
 const sendEmail = async (options) => {
   try {
-    // Create reusable transporter
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,
-      port: process.env.EMAIL_PORT,
-      secure: false, // true for 465, false for other ports like 587
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      },
-      tls: {
-        rejectUnauthorized: false // Accept self-signed certificates
-      }
-    });
+    console.log('📧 Sending email via Resend...');
+    console.log('   To:', options.to);
+    console.log('   Subject:', options.subject);
+    console.log('   From:', process.env.EMAIL_FROM);
 
-    // Email options
-    const mailOptions = {
-      from: `Luxebite <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
+    const data = await resend.emails.send({
+      from: process.env.EMAIL_FROM,
       to: options.to,
       subject: options.subject,
       html: options.html,
-      text: options.text || ''
-    };
+    });
 
-    // Send email
-    const info = await transporter.sendMail(mailOptions);
-    
-    console.log('✉️  Email sent successfully:', info.messageId);
+    console.log('✉️  Email sent successfully!');
+    console.log('   Email ID:', data.id);
     console.log('   To:', options.to);
-    console.log('   Subject:', options.subject);
 
     return {
       success: true,
-      messageId: info.messageId
+      messageId: data.id
     };
   } catch (error) {
-    console.error('❌ Email Error:', error.message);
-    console.error('Full error:', error);
-    
+    console.error('❌ EMAIL SENDING FAILED!');
+    console.error('   Error:', error.message);
+    console.error('   Details:', error);
+
     return {
       success: false,
       error: error.message
