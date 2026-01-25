@@ -53,12 +53,14 @@ const userSchema = new mongoose.Schema({
 });
 
 // Hash password before saving
+// Hash password before saving
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) {
-    next();
+    return next();  // ✅ Add 'return' to stop execution
   }
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+  next();  // ✅ Call next() after hashing
 });
 
 // Match password
