@@ -12,10 +12,15 @@ const sendEmail = async (options) => {
   try {
     // Create reusable transporter
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: process.env.EMAIL_HOST,
+      port: process.env.EMAIL_PORT,
+      secure: false, // true for 465, false for other ports like 587
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
+      },
+      tls: {
+        rejectUnauthorized: false // Accept self-signed certificates
       }
     });
 
@@ -41,6 +46,7 @@ const sendEmail = async (options) => {
     };
   } catch (error) {
     console.error('❌ Email Error:', error.message);
+    console.error('Full error:', error);
     
     return {
       success: false,
